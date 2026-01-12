@@ -3,10 +3,10 @@ package com.nurkiewicz.download;
 import com.google.common.base.MoreObjects;
 import com.google.common.hash.HashCode;
 import com.google.common.hash.Hashing;
-import com.google.common.io.Files;
 import com.google.common.net.MediaType;
 
 import java.io.*;
+import java.nio.file.Files;
 import java.time.Instant;
 import java.util.Optional;
 
@@ -19,14 +19,18 @@ public class FileSystemPointer implements FilePointer {
 	public FileSystemPointer(File target) {
 		try {
 			this.target = target;
-			this.tag = Files.hash(target, Hashing.sha512());
-			final String contentType = java.nio.file.Files.probeContentType(target.toPath());
+			this.tag = calculateHash(target);
+			final String contentType = Files.probeContentType(target.toPath());
 			this.mediaTypeOrNull = contentType != null ?
 					MediaType.parse(contentType) :
 					null;
 		} catch (IOException e) {
 			throw new IllegalArgumentException(e);
 		}
+	}
+
+	private HashCode calculateHash(File file) throws IOException {
+		return com.google.common.io.Files.asByteSource(file).hash(Hashing.sha512());
 	}
 
 	@Override
